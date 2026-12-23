@@ -1,4 +1,5 @@
 use crate::cli_options::{CliOptions, CliReporter, CliReporterKind};
+use crate::reporter::SortedPaths;
 use crate::reporter::checkstyle::CheckstyleReporter;
 use crate::reporter::github::{GithubReporter, GithubReporterVisitor};
 use crate::reporter::gitlab::{GitLabReporter, GitLabReporterVisitor};
@@ -10,7 +11,6 @@ use crate::reporter::sarif::{SarifReporter, SarifReporterVisitor};
 use crate::reporter::summary::{SummaryReporter, SummaryReporterVisitor};
 use crate::reporter::terminal::{ConsoleReporter, ConsoleReporterVisitor};
 use crate::reporter::{ConsoleReporterWriter, FileReporterWriter, Reporter, ReporterWriter};
-use crate::runner::crawler::EvaluatedPaths;
 use crate::runner::execution::Execution;
 use crate::runner::finalizer::{FinalizePayload, Finalizer};
 use crate::runner::impls::commands::traversal::TraverseResult;
@@ -40,7 +40,7 @@ impl Finalizer for DefaultFinalizer {
 
         let TraverseResult {
             mut summary,
-            evaluated_paths,
+            mut evaluated_paths,
             mut diagnostics,
             traversal_errors,
         } = result;
@@ -70,6 +70,12 @@ impl Finalizer for DefaultFinalizer {
             diagnostics,
             max_diagnostics: cli_options.max_diagnostics,
         };
+
+        let evaluated_paths = SortedPaths::new(Box::new(move || {
+            evaluated_paths
+                .sort_unstable_by(|left, right| left.path().cmp_processing_priority(right.path()));
+            evaluated_paths
+        }));
 
         let mut file_reporter_writer = FileReporterWriter::default();
 
@@ -176,7 +182,7 @@ struct PrintToReporter<'a> {
     cli_options: &'a CliOptions,
     diagnostics_payload: &'a DiagnosticsPayload,
     summary: TraversalSummary,
-    evaluated_paths: &'a EvaluatedPaths,
+    evaluated_paths: &'a SortedPaths,
     file_reporter_writer: &'a mut FileReporterWriter,
     console: &'a mut dyn Console,
     fs: &'a dyn FileSystem,

@@ -1,6 +1,6 @@
 use crate::TraversalSummary;
 use crate::runner::collector::Collector;
-use crate::runner::crawler::{Crawler, EvaluatedPaths};
+use crate::runner::crawler::{Crawler, EvaluatedPath};
 use crate::runner::impls::collectors::default::{CollectorSummary, DefaultCollector};
 use crate::runner::impls::commands::traversal::TraverseResult;
 use crate::runner::impls::handlers::default::DefaultHandler;
@@ -19,7 +19,7 @@ where
 
     fn output(
         collector_result: CollectorSummary,
-        evaluated_paths: EvaluatedPaths,
+        evaluated_paths: Vec<EvaluatedPath>,
         _duration: Duration,
     ) -> TraverseResult {
         let CollectorSummary {
@@ -64,5 +64,5 @@ impl Crawler<()> for () {
     type ProcessFile = ();
     type Collector = ();
 
-    fn output(_: <Self::Collector as Collector>::Result, _: EvaluatedPaths, _: Duration) {}
+    fn output(_: <Self::Collector as Collector>::Result, _: Vec<EvaluatedPath>, _: Duration) {}
 }

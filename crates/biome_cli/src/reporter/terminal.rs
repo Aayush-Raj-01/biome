@@ -1,8 +1,9 @@
+use crate::reporter::SortedPaths;
 use crate::reporter::{
     DiagnosticsPayload, EvaluatedPathsDiagnostic, FixedPathsDiagnostic, Reporter, ReporterVisitor,
     ReporterWriter, TraversalSummary,
 };
-use crate::runner::crawler::{EvaluatedPath, EvaluatedPaths};
+use crate::runner::crawler::EvaluatedPath;
 use crate::runner::execution::Execution;
 use biome_console::fmt::Formatter;
 use biome_console::{fmt, markup};
@@ -16,7 +17,7 @@ pub(crate) struct ConsoleReporter<'a> {
     pub(crate) summary: TraversalSummary,
     pub(crate) diagnostics_payload: &'a DiagnosticsPayload,
     pub(crate) execution: &'a dyn Execution,
-    pub(crate) evaluated_paths: &'a EvaluatedPaths,
+    pub(crate) evaluated_paths: &'a SortedPaths,
     pub(crate) working_directory: Option<Utf8PathBuf>,
     pub(crate) verbose: bool,
 }
@@ -37,7 +38,7 @@ impl<'a> Reporter for ConsoleReporter<'a> {
         if self.verbose {
             visitor.report_handled_paths(
                 writer,
-                self.evaluated_paths.sorted(),
+                self.evaluated_paths,
                 self.working_directory.as_deref(),
             )?;
         }

@@ -22,8 +22,11 @@ use biome_json_factory::make::{
 use biome_json_syntax::{AnyJsonMemberName, AnyJsonValue, JsonMember, T};
 use camino::Utf8Path;
 use serde::Serialize;
+use std::cell::LazyCell;
 use std::io;
 use std::time::Duration;
+
+pub(crate) type SortedPaths = LazyCell<Vec<EvaluatedPath>, Box<dyn FnOnce() -> Vec<EvaluatedPath>>>;
 
 #[derive(Debug)]
 pub struct DiagnosticsPayload {
