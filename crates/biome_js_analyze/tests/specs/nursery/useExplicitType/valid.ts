@@ -43,6 +43,11 @@ export default function (): void {}
 var func = (value: number) => ({ foo: "bar", value }) as const;
 var func = () => x as const;
 
+// check satisfies expressions
+var sat = value satisfies Type;
+var sat2 = ({ foo: "bar" }) satisfies Type;
+var func2 = (value: number) => ({ foo: "bar", value }) satisfies const;
+
 // check allow expressions
 node.addEventListener("click", () => {});
 node.addEventListener("click", function () {});

@@ -1087,7 +1087,9 @@ fn is_allowed_in_untyped_expression(expr: &AnyJsExpression, allow_placeholders: 
         || matches!(
             expr,
             // Casts are already fine, no less clear than annotations.
-            AnyJsExpression::TsAsExpression(_) | AnyJsExpression::TsTypeAssertionExpression(_)
+            AnyJsExpression::TsAsExpression(_)
+                | AnyJsExpression::TsTypeAssertionExpression(_)
+                | AnyJsExpression::TsSatisfiesExpression(_)
         );
 
     if matches!(
